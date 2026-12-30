@@ -13,35 +13,50 @@ if (toggle && nav) {
 }
 
 const year = document.querySelector('[data-year]');
+
 if (year) {
   year.textContent = new Date().getFullYear();
 }
 
+// Atelier Studio contact form
 const form = document.querySelector('#contact-form');
 
 if (form) {
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
-    const data = new FormData(form);
+    const submitButton = form.querySelector('button[type="submit"]');
 
-    const name = data.get('name');
-    const email = data.get('email');
-    const service = data.get('service');
-    const message = data.get('message');
+    if (submitButton) {
+      submitButton.disabled = true;
+      submitButton.textContent = 'Sending...';
+    }
 
-    const subject = encodeURIComponent(
-      `Atelier Studio inquiry — ${service}`
-    );
+    try {
+      const response = await fetch(
+        'https://formspree.io/f/xvkrypww',
+        {
+          method: 'POST',
+          body: new FormData(form),
+          headers: {
+            Accept: 'application/json'
+          }
+        }
+      );
 
-    const body = encodeURIComponent(
-      `Name: ${name}\n` +
-      `Email: ${email}\n` +
-      `Service: ${service}\n\n` +
-      `${message}`
-    );
-
-    window.location.href =
-      `mailto:neuv772@gmail.com?subject=${subject}&body=${body}`;
+      if (response.ok) {
+        alert('Thank you! Your inquiry has been sent.');
+        form.reset();
+      } else {
+        alert('Sorry, your message could not be sent. Please try again.');
+      }
+    } catch (error) {
+      alert('Something went wrong. Please try again.');
+    } finally {
+      if (submitButton) {
+        submitButton.disabled = false;
+        submitButton.textContent = 'Send inquiry';
+      }
+    }
   });
 }
